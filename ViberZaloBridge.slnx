@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bridge.AdminApi/Bridge.AdminApi.csproj" />
+    <Project Path="src/Bridge.Agent/Bridge.Agent.csproj" />
+    <Project Path="src/Bridge.Application/Bridge.Application.csproj" />
+    <Project Path="src/Bridge.Domain/Bridge.Domain.csproj" />
+    <Project Path="src/Bridge.Infrastructure/Bridge.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Connectors/">
+    <Project Path="src/Connectors/Bridge.Connectors.Abstractions/Bridge.Connectors.Abstractions.csproj" />
+    <Project Path="src/Connectors/Bridge.Connectors.Fake/Bridge.Connectors.Fake.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bridge.Application.Tests/Bridge.Application.Tests.csproj" />
+    <Project Path="tests/Bridge.Connectors.Fake.Tests/Bridge.Connectors.Fake.Tests.csproj" />
+    <Project Path="tests/Bridge.Domain.Tests/Bridge.Domain.Tests.csproj" />
+    <Project Path="tests/Bridge.Infrastructure.Tests/Bridge.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Bridge.IntegrationTests/Bridge.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
