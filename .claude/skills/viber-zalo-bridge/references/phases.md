@@ -33,6 +33,10 @@ Lý do thứ tự này: Phase 0–3 kiểm chứng được 100% bằng automate
 
 **Phạm vi:** projects theo layout chuẩn · domain primitives/enum/result type · `IChatConnector` · Fake connector · `appsettings.json` + env vars · Serilog console + rolling file · SQLite EF Core + migration đầu tiên (Tenant, Conversation, BridgeMapping, BridgeMessage) · `GET /health` · scripts `reset-local.ps1`, `test-all.ps1`, `run-local.ps1`, `smoke-test.ps1` · `docs/LOCAL_RUN.md`, `docs/TESTING.md`, `docs/TROUBLESHOOTING.md`.
 
+> Nguyên văn roadmap viết "migration for **Customer**, Conversation, ..." nhưng mục 4.1 của chính nó
+> định nghĩa `Tenant`. **Bảng là `Tenant`** — đã chốt và đã có migration `InitialCreate`. Đừng "sửa lại
+> cho khớp roadmap".
+
 **Acceptance:**
 
 ```powershell
@@ -225,6 +229,10 @@ Quan trọng hơn con số tuyệt đối là **support burden**: nếu mỗi tu
 ---
 
 ## Phase 11 — Official API Migration
+
+> **Đây là phase đầu tiên được phép phát sinh chi phí.** Phase 0–10 bắt buộc chỉ dùng dependency free
+> (xem `SKILL.md` mục 5.1). Zalo OA/Official API và Viber commercial partner là thứ trả phí — chỉ mở
+> hầu bao sau khi Phase 10 Go/No-Go kết luận nên đầu tư, kèm số đo thật.
 
 **Không xóa Desktop Connector.** Tạo connector mới song song: `ZaloOfficialConnector` (Zalo OA/OpenAPI/GMF), `ViberOfficialConnector` (placeholder/contract cho tới khi có commercial API spec chính thức).
 

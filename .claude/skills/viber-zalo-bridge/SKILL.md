@@ -64,6 +64,12 @@ Nếu bạn thấy mình cần thêm method vào interface để làm một vi�
 **(c) Mọi row dữ liệu customer-facing có `TenantId`.**
 Lọc tenant ở **service/repository layer**, không phải ở UI hay controller. Xem mục 3.
 
+> **Naming đã chốt: entity tên là `Tenant`, không phải `Customer`.** Roadmap v2 tự mâu thuẫn — mục 4.1
+> định nghĩa `Tenant` nhưng prompt Phase 0 của chính nó lại viết "migration for Customer". Dự án theo
+> mục 4.1. Trong tài liệu, chữ **"customer"/"khách hàng" là khái niệm nghiệp vụ** (người trả tiền dùng
+> bridge), còn **`Tenant` là entity/bảng/`TenantId`** trong code. Đừng tạo entity `Customer`, đừng rename
+> `Tenant` thành `Customer` "cho khớp roadmap".
+
 ## 3. Security gate — cơ chế One-Time Group Claim
 
 Đây là phần dễ làm sai nhất và là lý do tài liệu lên v2. Đọc kỹ.
@@ -110,9 +116,35 @@ Chi tiết domain model claim, state machine, và bộ test bắt buộc: `refer
 
 ## 5. Ràng buộc stack — đừng tự ý mở rộng
 
-.NET 10 / C# · ASP.NET Core Minimal API · SQLite + EF Core · `System.Threading.Channels` (queue in-process) · Serilog · xUnit + FluentAssertions · FlaUI (chỉ trong project connector Desktop) · Playwright (optional, UI test).
+.NET 10 / C# · ASP.NET Core Minimal API · SQLite + EF Core · `System.Threading.Channels` (queue in-process) · Serilog · xUnit + FluentAssertions 7.2.0 · FlaUI (chỉ trong project connector Desktop) · Playwright (optional, UI test).
 
 **Không thêm RabbitMQ / Redis / Kafka / SQL Server / Docker** trừ khi có số đo chứng minh SQLite + Channels không đủ. Mọi dependency mới phải nêu lý do trong report cuối phase. Lý do: đây là MVP chạy trên một PC cá nhân — mỗi hạ tầng thêm vào là một thứ nữa có thể chết lúc 3 giờ sáng mà không ai trực.
+
+### 5.1 Version 1 chỉ dùng thứ miễn phí — không có ngoại lệ
+
+**Mọi package, tool, service trong v1 (Phase 0–10) phải free và dùng được cho mục đích thương mại**
+(MIT / Apache-2.0 / BSD / MS-PL, hoặc free tier không giới hạn thời gian). Không dùng trial, không dùng
+"free cho open-source", không dùng thứ có phí khi vượt ngưỡng.
+
+Lý do: cả roadmap tồn tại để trả lời "Desktop Connector có đủ ổn định để thương mại hóa không". Mục tiêu
+chi phí vận hành ~0đ trên một PC. Nếu v1 đã dính licence trả phí thì câu trả lời bị bóp méo bởi chi phí
+chứ không phải bởi kỹ thuật — và tệ hơn, licence trả phí bị phát hiện lúc chuẩn bị bán hàng là lúc đắt
+nhất để thay.
+
+Bẫy đã biết:
+
+| Package | Bẫy | Quy tắc |
+|---|---|---|
+| **FluentAssertions** | Từ **v8** trở đi cần **commercial licence có phí**. v7.2.0 là bản Apache-2.0 cuối cùng. | **Pin cứng `7.2.0`.** Không `dotnet outdated`/Dependabot bump lên v8+. Muốn thoát hẳn bẫy thì chuyển sang `Shouldly` (MIT) hoặc `Assert` built-in của xUnit. |
+| **MediatR**, **AutoMapper**, **MassTransit** | Đã chuyển sang model thương mại. | Không dùng. Dự án nhỏ, viết tay handler/mapping rẻ hơn. |
+| **Playwright** | Free (MIT), nhưng chỉ optional cho UI test. | Được dùng. |
+| **FlaUI** | MIT. | Được dùng, chỉ trong project connector Desktop. |
+
+Trước khi thêm bất kỳ `PackageReference` nào: kiểm tra licence và ghi nó vào report cuối phase. Nếu
+licence không rõ ràng hoặc có điều khoản "free for non-commercial", **không dùng**.
+
+Thứ trả phí (Zalo OA/Official API, Viber commercial partner) chỉ được cân nhắc từ **Phase 11**, sau khi
+Phase 10 Go/No-Go kết luận nên đầu tư.
 
 Solution layout, domain model đầy đủ, cấu trúc thư mục: `references/architecture.md`.
 
@@ -186,3 +218,5 @@ Không bao giờ tự động nhập/bypass OTP, CAPTCHA, password, hay bất k�
 - **"Dùng group display name làm khóa"** — sai, hai group có thể trùng tên. Ưu tiên `ExternalConversationId` ổn định, fallback `Fingerprint`.
 - **"Phase 4 là Zalo connector"** — sai với v2. v2 chèn Phase 3 (claim security) nên connector Zalo là **Phase 5**, Viber là **Phase 6**. Nếu gặp tài liệu đánh số cũ (Zalo = Phase 4), đó là roadmap v1 — dùng v2.
 - **"Core cần biết đang chạy Desktop hay Official connector"** — sai, đó là toàn bộ mục đích của `IChatConnector`.
+- **"Roadmap viết `Customer` nên đổi `Tenant` thành `Customer`"** — sai, xem note ở mục 2(c). Entity là `Tenant`; "customer" chỉ là chữ trong văn xuôi.
+- **"Nâng FluentAssertions lên bản mới nhất"** — sai, v8+ là licence trả phí. Xem mục 5.

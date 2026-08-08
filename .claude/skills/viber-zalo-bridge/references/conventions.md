@@ -22,7 +22,7 @@
 
 **Không được để real E2E là loại test duy nhất chứng minh một tính năng.** Nếu một logic chỉ kiểm chứng được bằng E2E thật, hãy tách nó ra thành phần thuần logic (parser, formatter, state machine) test được bằng unit test.
 
-Tooling: xUnit + FluentAssertions. Playwright optional cho admin web UI.
+Tooling: xUnit + FluentAssertions **7.2.0** (pin cứng — v8+ là licence trả phí, xem mục 7). Playwright optional cho admin web UI.
 
 ## 2. Quy tắc trung thực về kết quả test
 
@@ -113,11 +113,43 @@ Message body của conversation **đã claim** được phép log để debug �
 
 ## 7. Dependency policy
 
-Stack chốt: .NET 10 · ASP.NET Core Minimal API · SQLite + EF Core · `System.Threading.Channels` · Serilog · xUnit + FluentAssertions · FlaUI (chỉ project connector Desktop) · Playwright (optional).
+Stack chốt: .NET 10 · ASP.NET Core Minimal API · SQLite + EF Core · `System.Threading.Channels` · Serilog · xUnit + FluentAssertions 7.2.0 · FlaUI (chỉ project connector Desktop) · Playwright (optional).
 
 Không thêm RabbitMQ/Redis/Kafka/SQL Server/Docker nếu chưa có nhu cầu **đo được**. Mọi dependency mới phải nêu lý do trong report cuối phase.
 
 Lý do: hệ thống chạy trên một PC cá nhân không ai trực ban đêm. Mỗi hạ tầng thêm vào là một điểm hỏng nữa, và chi phí vận hành phải gần 0.
+
+### 7.1 Version 1 chỉ dùng thứ miễn phí
+
+**Mọi dependency của v1 (Phase 0–10) phải free và cho phép dùng thương mại.** Không trial, không
+"free for non-commercial", không free-tier có ngưỡng tính phí. Chi tiết + bảng bẫy đã biết: mục 5.1 của
+`SKILL.md`.
+
+Checklist trước khi thêm một `PackageReference`:
+
+- [ ] Licence là MIT / Apache-2.0 / BSD / MS-PL (hoặc tương đương permissive)?
+- [ ] Version *kế tiếp* của nó có đổi sang model trả phí không? (FluentAssertions v8, MediatR, AutoMapper đã làm thế)
+- [ ] Có pin version cụ thể chưa? Range kiểu `7.*` sẽ tự trôi qua bản trả phí.
+- [ ] Đã ghi licence vào report cuối phase chưa?
+
+Nếu không chắc → không thêm. Với dự án quy mô này, viết tay thường rẻ hơn nợ licence.
+
+### 7.2 Vá security advisory của package
+
+`Directory.Build.props` bật NuGet audit cho **mọi** project, quét cả package transitive. Advisory từ
+mức `moderate` trở lên (`NU1902`/`NU1903`/`NU1904`) **fail build**; mức `low` (`NU1901`) hiện thành
+warning và phải xử lý trong phase gần nhất. Không tắt cảnh báo, không `NoWarn`.
+
+Cách xử lý đúng khi build fail vì advisory:
+
+1. Nâng package trực tiếp nếu nó là dependency trực tiếp.
+2. Nếu là **transitive** (bị package khác kéo về), thêm `PackageReference` tường minh ở version đã vá —
+   đây là cách chuẩn để override transitive version trong NuGet. Kèm comment nói rõ vì sao pin và khi nào
+   gỡ được.
+3. Ghi vào `docs/TROUBLESHOOTING.md` + decision log của `docs/PROJECT_STATE.md`.
+
+Tiền lệ: EF Core 10.0.10 kéo về `SQLitePCLRaw.bundle_e_sqlite3` 2.1.11 dính GHSA-2m69-gcr7-jv3q; xử lý
+bằng cách pin tường minh lên 2.1.12 trong `Bridge.Infrastructure.csproj`.
 
 ## 8. Ranh giới an toàn khi automation
 

@@ -51,7 +51,10 @@ Zalo Desktop và Viber Desktop là **ứng dụng của người dùng**, không
 ## 2. Solution structure
 
 ```text
-ViberZaloBridge.sln
+ViberZaloBridge.slnx                      # định dạng slnx của SDK 10, không phải .sln
+Directory.Build.props                     # CHỈ chứa NuGet audit policy, xem conventions.md 7.2
+global.json                               # pin .NET SDK
+.config/dotnet-tools.json                 # dotnet-ef là local tool
 src/
   Bridge.Domain/                        # entity, enum, value object, result type. Zero dependency.
   Bridge.Application/                   # MessageRouter, ClaimService, MappingResolver, interfaces
@@ -90,6 +93,11 @@ Tenant
 ```
 
 Mọi bảng customer-facing bắt buộc có `TenantId`. Enforce ở service/repository layer.
+
+> **Tên entity là `Tenant`.** Prompt Phase 0 trong `docs/ROADMAP.md` viết "migration for Customer" nhưng
+> mục 4.1 của chính roadmap đó định nghĩa `Tenant` — dự án theo 4.1. Không tạo entity `Customer`, không
+> rename. Trong tài liệu, "customer"/"khách hàng" là **khái niệm nghiệp vụ**; `Tenant`/`TenantId` là
+> **tên trong code**.
 
 ### Conversation
 

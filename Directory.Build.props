@@ -1,0 +1,25 @@
+<Project>
+
+  <!--
+    File này CHỈ chứa security policy áp cho mọi project. Không đặt TargetFramework / Nullable /
+    ImplicitUsings ở đây - quyết định trong docs/PROJECT_STATE.md là giữ mỗi .csproj tự mô tả đầy đủ
+    để một PC chạy 24/7 dễ chẩn đoán.
+
+    Lý do vẫn phải có file này: Phase 5/6 sẽ thêm project connector mới. Nếu policy nằm rải trong 12
+    file .csproj thì project thứ 13 sẽ lặng lẽ không có audit - đúng loại lỗi mà không ai phát hiện
+    cho tới lúc bị hỏi về CVE trong buổi bán hàng.
+  -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <!-- Quét cả package transitive: advisory thực tế của dự án này (GHSA-2m69-gcr7-jv3q) đến từ
+         một package do EF Core kéo về, không phải dependency trực tiếp. -->
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <!-- Báo cáo mọi mức độ để nhìn thấy sớm... -->
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <!-- ...nhưng chỉ chặn build từ moderate trở lên (NU1902/1903/1904). Advisory mức low nhiều khi
+         chưa có bản vá; biến nó thành error sẽ chặn toàn bộ công việc mà không đổi lại được an toàn
+         thật. Mức low vẫn hiện thành warning và phải được xử lý trong phase gần nhất. -->
+    <WarningsAsErrors>$(WarningsAsErrors);NU1902;NU1903;NU1904</WarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

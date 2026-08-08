@@ -12,8 +12,13 @@ Relay tin nhắn text hai chiều giữa một Zalo group và một Viber group,
 ## Ba điều dễ làm sai nhất
 
 1. **Core không được reference FlaUI / Zalo / Viber.** Mọi platform đi qua `IChatConnector`.
-2. **Customer không bao giờ browse group list.** Bridge account dùng chung cho mọi tenant — lộ list là lộ danh sách khách hàng. Group được bind bằng one-time claim code `/bridge <token>`.
+2. **Khách hàng không bao giờ browse group list.** Bridge account dùng chung cho mọi tenant — lộ list là lộ danh sách khách hàng. Group được bind bằng one-time claim code `/bridge <token>`.
 3. **Conversation chưa claim: discard trước khi persist/log.** Pipeline là `Identify -> Registry check -> Process/Discard`, không phải `Read -> Persist -> Check tenant`.
+
+## Hai quy ước đã chốt, đừng "sửa lại cho đúng roadmap"
+
+- **Entity tên là `Tenant`, không phải `Customer`.** Roadmap tự mâu thuẫn (mục 4.1 dùng `Tenant`, prompt Phase 0 viết `Customer`); dự án theo 4.1 và migration `InitialCreate` đã tạo bảng `Tenants`. Chữ "customer"/"khách hàng" trong tài liệu là khái niệm nghiệp vụ, không phải tên class.
+- **Version 1 (Phase 0–10) chỉ dùng dependency miễn phí, cho phép dùng thương mại.** Không trial, không "free for non-commercial", không free-tier có ngưỡng tính phí. Cụ thể: **FluentAssertions pin cứng ở `7.2.0`** vì v8+ là licence trả phí. Chi tiết + bảng bẫy: `SKILL.md` mục 5.1. Thứ trả phí chỉ được cân nhắc từ Phase 11.
 
 ## Không báo test PASS nếu chưa thực sự chạy
 

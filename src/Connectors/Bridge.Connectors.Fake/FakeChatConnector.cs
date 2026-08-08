@@ -17,6 +17,7 @@ public sealed class FakeChatConnector : IChatConnector
 
     private readonly ConcurrentDictionary<string, ChatConversation> _conversations = new();
     private readonly ConcurrentQueue<SendTextRequest> _sent = new();
+    private int _sendAttempts;
 
     public FakeChatConnector(ChatPlatform platform) => Platform = platform;
 
@@ -26,6 +27,15 @@ public sealed class FakeChatConnector : IChatConnector
 
     /// <summary>When set, every send fails with this error code. Used to exercise retry paths.</summary>
     public string? FailSendWithErrorCode { get; set; }
+
+    /// <summary>
+    /// Number of upcoming sends that should fail before the connector recovers. Models a transient
+    /// desktop glitch — the window was busy, the click landed nowhere — which is the failure the retry
+    /// policy exists for, as opposed to the permanent one <see cref="FailSendWithErrorCode"/> models.
+    /// </summary>
+    public int FailNextSends { get; set; }
+
+    public int SendAttempts => _sendAttempts;
 
     public IReadOnlyCollection<SendTextRequest> SentMessages => _sent.ToArray();
 
@@ -46,8 +56,16 @@ public sealed class FakeChatConnector : IChatConnector
 
     public Task<SendResult> SendTextAsync(SendTextRequest request, CancellationToken ct)
     {
+        Interlocked.Increment(ref _sendAttempts);
+
         if (FailSendWithErrorCode is { } errorCode)
             return Task.FromResult(SendResult.Fail(errorCode, "Injected failure"));
+
+        if (FailNextSends > 0)
+        {
+            FailNextSends--;
+            return Task.FromResult(SendResult.Fail("TRANSIENT", "Injected transient failure"));
+        }
 
         _sent.Enqueue(request);
         return Task.FromResult(SendResult.Ok(Guid.NewGuid().ToString("N")));

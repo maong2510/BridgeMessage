@@ -1,3 +1,4 @@
+using Bridge.Application.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,8 @@ public static class DependencyInjection
             ?? "Data Source=data/bridge.db";
 
         services.AddDbContext<BridgeDbContext>(options => options.UseSqlite(connectionString));
+        services.AddScoped<IBridgeRepository, EfBridgeRepository>();
+        services.AddScoped<DemoSeeder>();
         return services;
     }
 }
